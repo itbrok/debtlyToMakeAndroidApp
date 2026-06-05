@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>حذف زبون</title>
+</head>
+<body dir="rtl">
+    <h1>حذف زبون</h1>
+    <form id="deleteForm">
+        <input type="text" id="clientName" name="clientName" onkeyup="searchNames()" placeholder="اختر اسم الزبون..." required autocomplete="off">
+        <ul id="nameList"></ul> <!-- List of matching names will be displayed here -->
+        <input type="hidden" id="clientId" name="clientId"> <!-- Hidden field to store the selected client ID -->
+        <button type="submit">حذف</button>
+    </form>
+
+    <script>
+        document.addEventListener('keydown', function(event) {
+            if(event.key === "Escape") {
+                window.parent.postMessage('closeIframe', '*');
+            }
+        });
+
+        $('#clientName').on('input', function() {
+            $('#clientId').val(''); // Clear clientId if user changes the name
+        });
+
+        function searchNames() {
+            let searchQuery = $('#clientName').val().trim();
+            if (searchQuery.length === 0) {
+                $('#nameList').hide();
+                return;
+            }
+            $.ajax({
+                url: 'search_names.php',
+                method: 'POST',
+                data: { query: searchQuery },
+                dataType: 'json',
+                success: function(data) {
+                    $('#nameList').empty();
+                    if (data.names.length === 0) {
+                        $('#nameList').hide();
+                    } else {
+                        $.each(data.names, function(index, name) {
+                            $('#nameList').append('<li onclick="selectName(' + name.uid + ', \'' + name.name + '\')">' + name.name + '</li>');
+                        });
+                        $('#nameList').show();
+                    }
+                },
+                error: function(jqXHR, textStatus, errorThrown) {
+                    console.log("Error: " + textStatus + " - " + errorThrown);
+                }
+            });
+        }
+
+        function selectName(clientId, clientName) {
+            $('#clientName').val(clientName);
+            $('#clientId').val(clientId);
+            $('#nameList').hide();
+        }
+
+        $('#deleteForm').on('submit', function(e) {
+            e.preventDefault();
+            $(this).find('button[type="submit"]').prop('disabled', true);
+
+            if ($('#clientId').val() === '') {
+                alert('يرجى اختيار اسم الزبون.');
+                $(this).find('button[type="submit"]').prop('disabled', false);
+                return;
+            }
+
+            if (!confirm('هل أنت متأكد أنك تريد حذف هذا الزبون؟')) {
+                $(this).find('button[type="submit"]').prop('disabled', false);
+                return;
+            }
+
+            $.ajax({
+                url: 'delete_client.php',
+                method: 'POST',
+                data: $(this).serialize(),
+                success: function(response) {
+                    alert(response);
+                    $('#deleteForm')[0].reset();
+                    $('#clientId').val('');
+                    window.parent.postMessage('fetchRecords', '*');
+                },
+                error: function() {
+                    alert('حدث خطأ. يرجى المحاولة مرة أخرى.');
+                },
+                complete: function() {
+                    $('#deleteForm').find('button[type="submit"]').prop('disabled', false);
+                    $('#clientName').focus();
+                }
+            });
+        });
+    </script>
+</body>
+</html>

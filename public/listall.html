@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>فهرس الديون</title>
+</head>
+<body dir="rtl">
+
+    <h1>فهرس الديون</h1>
+
+    <table>
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>الاسم</th>
+                <th>المبلغ الكلي</th>
+            </tr>
+        </thead>
+        <tbody id="clientsTable">
+            <tr><td colspan="3" style="text-align:center; padding:20px;">جاري التحميل...</td></tr>
+        </tbody>
+    </table>
+
+
+<script>
+    $(document).ready(function () {
+
+        $.ajax({
+            url: "./names_json.php",
+            method: "GET",
+            dataType: "json",
+            success: function(data) {
+
+                let clients = data.clients || [];
+
+                if (clients.length === 0) {
+                    $("#clientsTable").html(`
+                        <tr><td colspan="3" style="text-align:center;padding:20px;">لا يوجد بيانات</td></tr>
+                    `);
+                    return;
+                }
+
+                let rows = "";
+
+                clients.forEach((c, index) => {
+
+                    let arrow = `
+                        <span class="goto" style="cursor:pointer; margin-right:8px;"
+                            link="goto-index-?p=&uid=${c.uid}">
+                            
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none"
+                                xmlns="http://www.w3.org/2000/svg">
+                                <path d="M13 8L9 12M9 12L13 16M9 12H21M19.4845 7C17.8699 4.58803 15.1204 3 12 3C7.02944 3 3 7.02944 3 12C3 16.9706 7.02944 21 12 21C15.1204 21 17.8699 19.412 19.4845 17"
+                                stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+
+                        </span>
+                    `;
+
+                    rows += `
+                        <tr>
+                            <td>${index + 1}</td>
+                            <td class="nameWithArrow">${c.name} ${arrow}</td>
+                            <td class="amount">${Number(c.debt).toLocaleString('en-US')} د.ع</td>
+                        </tr>
+                    `;
+                });
+
+                $("#clientsTable").html(rows);
+            },
+            error: function() {
+                $("#clientsTable").html(`
+                    <tr><td colspan="3" style="text-align:center;padding:20px;color:red;">خطأ في تحميل البيانات</td></tr>
+                `);
+            }
+        });
+
+    });
+</script>
+
+<script>
+    document.addEventListener('click', function (e) {
+        const span = e.target.closest('span');
+        if (!span) return;
+
+        console.log(span.getAttribute('link'));
+    });
+</script>
+</body>
+</html>

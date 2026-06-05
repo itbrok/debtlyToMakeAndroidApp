@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>اضافة ديون</title>
+
+</head>
+
+<body dir="rtl">
+    <h1>اضافة الديون</h1>
+    <form id="insertForm">
+        <input type="number" name="clientPhone" autocomplete="off" placeholder="رقم الهاتف">
+        <input type="text" id="clientName" name="clientName" onkeyup="searchNames()" placeholder="اسم الزبون" required
+            autocomplete="off">
+
+        <ul id="nameList"></ul> <!-- List of matching names will be displayed here -->
+
+        <input type="hidden" id="clientId" name="clientId" value="0"> <!-- Hidden field to store client ID if found -->
+        <div id="customAlert" onclick="closeAlert()" class="modal">
+            <div class="modal-content">
+                <p style="text-align:center;" id="msg"></p>
+            </div>
+        </div>
+        <span id="totDebt" style="font-size: 12px;margin: 0;">0</span>
+        <h3>الفقرة</h3>
+        <div class="record">
+            <div style="display: flex; flex-direction: column;">
+                <span id="numberText" style="margin-bottom: 5px; font-weight: bold;"></span>
+                <div style="display: flex; gap: 5px;">
+                    <div class="input-wrapper">
+                        <input type="text" name="number" placeholder="المبلغ" required autocomplete="off"
+                            onkeyup="showClearBtn(this); iqdtext(this); formatDebtInput(this); 
+                            let v=$(this).val(); $(this)
+                            .toggleClass('greenInput', v!=='' && Number(v.replace(/,/g,''))%250===0)
+                            .toggleClass('redInput', v==='' || Number(v.replace(/,/g,''))%250!==0)
+                            .toggleClass('yellowInput', calcSum() == clientDebt())
+                            .toggleClass('blueInput', (Number($(this).val().replace(/,/g,'')) < 0) && (v!=='' && Number(v.replace(/,/g,''))%250===0));">
+                        
+                        <span class="clear-btn" onclick="clearInput(this)">✕</span>
+                    </div>
+
+                    <input type="text" name="note" placeholder="ملاحظة" autocomplete="off">
+                </div>
+            </div>
+        </div>
+
+        <button type="submit">اضافة</button>
+    </form>
+
+    <!-- Confetti Styles -->
+    <style>
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgb(0, 0, 0);
+            background-color: rgba(0, 0, 0, 0.1);
+        }
+
+        .modal-content {
+            background-color: #fefefe;
+            margin: 15% auto;
+            padding: 20px;
+            border: 1px solid #888;
+            width: 80%;
+        }
+
+        @keyframes confetti-slow {
+            0% {
+                transform: translate3d(0, 0, 0) rotateX(0) rotateY(0);
+            }
+
+            100% {
+                transform: translate3d(25px, 105vh, 0) rotateX(360deg) rotateY(180deg);
+            }
+        }
+
+        @keyframes confetti-medium {
+            0% {
+                transform: translate3d(0, 0, 0) rotateX(0) rotateY(0);
+            }
+
+            100% {
+                transform: translate3d(100px, 105vh, 0) rotateX(100deg) rotateY(360deg);
+            }
+        }
+
+        @keyframes confetti-fast {
+            0% {
+                transform: translate3d(0, 0, 0) rotateX(0) rotateY(0);
+            }
+
+            100% {
+                transform: translate3d(-50px, 105vh, 0) rotateX(10deg) rotateY(250deg);
+            }
+        }
+
+        .confetti-container {
+            perspective: 700px;
+            position: absolute;
+            overflow: hidden;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            left: 0;
+            pointer-events: none;
+        }
+
+        .confetti {
+            position: absolute;
+            top: -10px;
+            border-radius: 0%;
+            z-index: 1001;
+        }
+
+        .confetti--animation-slow {
+            animation: confetti-slow 2.25s linear 1 forwards;
+        }
+
+        .confetti--animation-medium {
+            animation: confetti-medium 1.75s linear 1 forwards;
+        }
+
+        .confetti--animation-fast {
+            animation: confetti-fast 1.25s linear 1 forwards;
+        }
+    </style>
+
+
+
+<script>
+    function showClearBtn(input) {
+        let btn = input.parentElement.querySelector('.clear-btn');
+        btn.style.display = input.value.trim() !== "" ? "block" : "none";
+    }
+
+    function clearInput(ele) {
+        let input = ele.parentElement.querySelector('input');
+        input.value = "";
+        ele.style.display = "none";
+        input.dispatchEvent(new Event('keyup')); // حتى تحدث الألوان والحسابات
+    }
+
+function formatDebtInput(input) {
+    let raw = $(input).val() || '';
+
+    // Remove all non-digit chars except leading minus
+    raw = raw.replace(/,/g, '').replace(/[^\d-]/g, '');
+    raw = raw.replace(/(?!^)-/g, ''); // only one leading minus
+
+    if(raw === '' || raw === '-') {
+        $(input).val(raw);
+        return;
+    }
+
+    // Separate negative sign if present
+    let isNegative = raw.startsWith('-');
+    let numberPart = isNegative ? raw.slice(1) : raw;
+
+    // Format numberPart with commas manually to avoid JS precision issues
+    let formatted = numberPart.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+
+    // Set formatted value back to input
+    $(input).val(isNegative ? '-' + formatted : formatted);
+}
+
+// Getter for raw number
+$.fn.getRawVal = function() {
+    if (this.is("[name='number']")) {
+        return $(this).val().replace(/,/g,'');
+    }
+    return $(this).val();
+};
+</script>
+
+
+    <script>
+        let allClients = [];
+
+        function iqdtext(inputElement) {
+            // Remove commas first
+            let rawVal = $(inputElement).val().replace(/,/g,'');
+            let number = Number(rawVal);
+            let isNegative = number < 0;
+            number = Math.abs(number);
+
+            if (isNaN(number)) {
+                $('#numberText').text('');
+                return;
+            }
+
+            function toArabicWords(num) {
+                if (num === 0) return "صفر";
+
+                const ones = ["", "واحد", "اثنان", "ثلاثة", "أربعة", "خمسة", "ستة", "سبعة", "ثمانية", "تسعة"];
+                const tens = ["", "عشرة", "عشرون", "ثلاثون", "أربعون", "خمسون", "ستون", "سبعون", "ثمانون", "تسعون"];
+                const teens = ["عشرة", "أحد عشر", "اثنا عشر", "ثلاثة عشر", "أربعة عشر", "خمسة عشر", "ستة عشر", "سبعة عشر", "ثمانية عشر", "تسعة عشر"];
+                const hundreds = ["", "مائة", "مائتان", "ثلاثمائة", "أربعمائة", "خمسمائة", "ستمائة", "سبعمائة", "ثمانمائة", "تسعمائة"];
+                const scales = ["", "ألف", "مليون", "مليار", "تريليون"];
+
+                function threeDigits(n) {
+                    let h = Math.floor(n / 100);
+                    let t = Math.floor((n % 100) / 10);
+                    let o = n % 10;
+                    let words = [];
+                    if (h > 0) words.push(hundreds[h]);
+                    if (t === 1) words.push(teens[o]);
+                    else {
+                        if (o > 0) words.push(ones[o]);
+                        if (t > 1) words.push(tens[t]);
+                    }
+                    return words.join(" و ");
+                }
+
+                let parts = [];
+                let scaleIndex = 0;
+
+                while (num > 0) {
+                    let segment = num % 1000;
+                    if (segment > 0) {
+                        let segWords = threeDigits(segment);
+                        let scaleWord = scales[scaleIndex];
+
+                        if (scaleIndex === 1) {
+                            if (segment === 1) segWords = "ألف";
+                            else if (segment === 2) segWords = "ألفان";
+                            else if (segment >= 3 && segment <= 10) segWords += " آلاف";
+                            else if (segment > 10) segWords += " ألف";
+                        } else {
+                            if (scaleWord) segWords += " " + scaleWord;
+                        }
+
+                        parts.push(segWords.trim());
+                    }
+                    num = Math.floor(num / 1000);
+                    scaleIndex++;
+                }
+
+                return parts.reverse().join(" و ");
+            }
+
+            const words = toArabicWords(number);
+            $('#numberText').text((isNegative ? "واصل " : "") + words);
+        }
+
+
+    </script>
+    <script>
+        $.ajax({
+            url: './names_json.php',
+            method: 'GET',
+            dataType: 'json',
+            success: function (response) {
+                allClients = response.clients || [];
+                
+            },
+            error: function (xhr, status, error) {
+                console.error("Error loading clients:", error);
+            }
+        });
+
+        $(document).ready(function () {
+            $('#clientName').focus();
+        });
+
+        let confettiEl;
+        let interval;
+        let confettiContainer;
+        let lastSearchQuery = '';
+
+        function showAlert() {
+            document.getElementById("customAlert").style.display = "block";
+            setTimeout(closeAlert, 980);
+        }
+
+        function startConfetti() {
+            confettiContainer = document.createElement('div');
+            confettiContainer.classList.add('confetti-container');
+            document.body.appendChild(confettiContainer);
+
+            const confettiColors = ['#EF2964', '#00C09D', '#2D87B0', '#48485E', '#EFFF1D'];
+            const confettiAnimations = ['slow', 'medium', 'fast'];
+
+            interval = setInterval(() => {
+                confettiEl = document.createElement('div');
+                confettiEl.classList.add('confetti', 'confetti--animation-' + confettiAnimations[Math.floor(Math.random() * 3)]);
+                confettiEl.style.backgroundColor = confettiColors[Math.floor(Math.random() * confettiColors.length)];
+                confettiEl.style.width = confettiEl.style.height = Math.random() * 8 + 5 + 'px';
+                confettiEl.style.left = Math.random() * window.innerWidth + 'px';
+                confettiContainer.appendChild(confettiEl);
+            }, 25);
+        }
+
+        function closeAlert() {
+            document.getElementById("customAlert").style.display = "none";
+            if (confettiEl) confettiEl.remove();
+            if (interval) clearInterval(interval);
+            if (confettiContainer && document.body.contains(confettiContainer)) {
+                document.body.removeChild(confettiContainer);
+            }
+            $('#insertForm')[0].reset();
+            $('#clientId').val('');
+            $('#clientName').prop('disabled', false);
+            $('#insertForm').find('button[type="submit"]').prop('disabled', false);
+            $('#clientName').focus();
+        }
+
+        document.addEventListener('keydown', function (event) {
+            const modal = document.getElementById("customAlert");
+            if (event.key == "Escape") {
+                if (modal.style.display === "block") {
+                    closeAlert();
+                } else {
+                    $('#nameList').hide();
+                    window.parent.postMessage('closeIframe', '*');
+                }
+            }
+        });
+
+        function calcSum() {
+            let v = $("input[name='number']").getRawVal();
+            v = parseFloat(v);
+            return isNaN(v) ? 0 : Math.abs(v);
+        }
+
+
+        function clientDebt() {
+            let clientId = Number(document.getElementById('clientId').value);
+            let client = allClients.find(c => c.uid == clientId);
+            if (client) {
+                $("#totDebt").html(client.name + " : " + parseInt(client.debt, 10).toLocaleString('en-US') + " د.ع ");
+                return client.debt || 0;
+            }
+            $("#totDebt").html("0");
+            return 0;
+        }
+
+        let selectedIndex = -1;
+
+        function normalize(text) {
+            return text
+                .replace(/[^\u0600-\u06FF\s]/g, "")
+                .replace(/\s+/g, " ")
+                .trim();
+        }
+
+        function searchNames() {
+            document.getElementById('clientId').value = 0;
+            const inputVal = $('#clientName').val();
+            const normalizedInput = normalize(inputVal);
+            const searchWords = normalizedInput.split(" ").filter(word => word.length > 0);
+
+            if (searchWords.length === 0) {
+                $('#nameList').hide().empty();
+                selectedIndex = -1;
+                lastSearchQuery = '';
+                return;
+            }
+
+            const currentQuery = normalizedInput;
+            const matches = allClients.filter(client => {
+                const nameNorm = normalize(client.name);
+                return searchWords.every(word => nameNorm.includes(word));
+            });
+
+            $('#nameList').empty();
+            if (matches.length === 0) {
+                $('#nameList').hide();
+                selectedIndex = -1;
+                lastSearchQuery = currentQuery;
+            } else {
+                $.each(matches, function (index, client) {
+                    const safeName = client.name.replace(/'/g, "\\'");
+                    $('#nameList').append(`<li onclick="selectName(${client.uid}, '${safeName}')" class="name-item" data-id="${client.uid}">${client.name}</li>`);
+                });
+                $('#nameList').show();
+
+                if (currentQuery !== lastSearchQuery || selectedIndex === -1 || selectedIndex >= matches.length) {
+                    selectedIndex = 0;
+                }
+                lastSearchQuery = currentQuery;
+                highlightName($('#nameList li.name-item'));
+            }
+        }
+
+        function highlightName(items) {
+            items.removeClass('highlighted');
+            if (selectedIndex >= 0 && selectedIndex < items.length) {
+                const highlightedItem = $(items[selectedIndex]);
+                highlightedItem.addClass('highlighted');
+
+                const container = $('#nameList');
+                const itemOffsetTop = highlightedItem.offset().top;
+                const containerOffsetTop = container.offset().top;
+                const containerHeight = container.height();
+                const itemHeight = highlightedItem.outerHeight();
+                const scrollTop = container.scrollTop();
+
+                const itemTopRelativeToContainer = itemOffsetTop - containerOffsetTop;
+
+                if (itemTopRelativeToContainer < 0) {
+                    container.scrollTop(scrollTop + itemTopRelativeToContainer);
+                } else if (itemTopRelativeToContainer + itemHeight > containerHeight) {
+                    container.scrollTop(scrollTop + itemTopRelativeToContainer - containerHeight + itemHeight);
+                }
+            }
+        }
+
+        $("#clientName").keydown(function (event) {
+            let items = $('#nameList li.name-item');
+            if (items.length > 0 && $('#nameList').is(':visible')) {
+                if (event.key === "ArrowDown") {
+                    event.preventDefault();
+                    if (selectedIndex === -1) selectedIndex = 0;
+                    else selectedIndex = (selectedIndex + 1) % items.length;
+                    highlightName(items);
+                } else if (event.key === "ArrowUp") {
+                    event.preventDefault();
+                    if (selectedIndex === -1) selectedIndex = items.length - 1;
+                    else selectedIndex = (selectedIndex - 1 + items.length) % items.length;
+                    highlightName(items);
+                } else if (event.key === "Enter" && selectedIndex >= 0) {
+                    event.preventDefault();
+                    let selectedName = $(items[selectedIndex]);
+                    let clientId = selectedName.data('id');
+                    let clientName = selectedName.text();
+                    selectName(clientId, clientName);
+                } else if (event.key === "Escape") {
+                    $('#nameList').hide();
+                    selectedIndex = -1;
+                }
+            }
+        });
+
+        function selectName(clientId, clientName) {
+            $('#clientName').val(clientName);
+            $('#clientId').val(clientId);
+            clientDebt();
+            $('#nameList').hide();
+            selectedIndex = -1;
+            lastSearchQuery = '';
+            $('#insertForm').find('input[name="number"]').focus();
+        }
+
+        $('#insertForm').on('submit', function (e) {
+            e.preventDefault();
+
+            let debtInput = $("input[name='number']");
+            let stats = { allInputsAreOk: !debtInput.hasClass("redInput"), a: debtInput[0] };
+
+            if (!stats.allInputsAreOk) {
+                $(stats.a).focus();
+                return;
+            }
+
+            $(this).find('button[type="submit"]').prop('disabled', true);
+
+            if ($('#clientId').val() !== '') {
+                $('#clientName').prop('disabled', true);
+                $('#clientId').prop('disabled', false);
+            } else {
+                $('#clientName').prop('disabled', false);
+                $('#clientId').prop('disabled', true);
+            }
+
+            // ✅ Strip commas here
+            let rawValue = $("input[name='number']").val().replace(/,/g,'');
+            let v = parseFloat(rawValue);
+            let sum = isNaN(v) ? 0 : v;
+
+            let clientId = Number(document.getElementById('clientId').value);
+            let client = allClients.find(c => c.uid == clientId);
+
+            if (client) {
+                // تصحيح مهم جداً
+                let oldDebt = String(client.debt || "0").replace(/,/g, "");
+                oldDebt = Number(oldDebt);
+
+                client.debt = oldDebt + sum;
+
+                $("#totDebt").html(client.name + " : " + client.debt.toLocaleString('en-US') + " د.ع ");
+            }
+
+
+            let formData = new FormData(this);
+            
+            let cleaned = $("input[name='number']").val().replace(/,/g, "");
+            formData.set("number", cleaned);
+
+            formData.set("clientName", $('#clientName').val());
+
+            $.ajax({
+                url: './insert_records.php',
+                method: 'POST',
+                data: formData,
+                dataType: 'json',
+                processData: false,   // مهم جداً
+                contentType: false,   // مهم جداً
+                success: function (response) {
+                    if (response) {
+                        if (response.success === true) {
+                            let clientId = Number(formData.get('clientId'));
+                            if (clientId === 0) {
+                                allClients.push(response.client);
+                                console.log("reload stats");
+                            }
+                            startConfetti();
+                            $("#msg").text("تمت الإضافة بنجاح ✔️");
+                            showAlert();
+                        } else {
+                            $("#msg").text("حدث خطأ اثناء الاضافة ❌");
+                            showAlert();
+                        }
+                    }
+                },
+                error: function () {
+                    alert('An error occurred. Please try again.');
+                    $('#insertForm').find('button[type="submit"]').prop('disabled', false);
+                    $('#clientName').focus();
+                }
+            });
+        });
+
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>بحث</title>
+
+</head>
+<body dir="rtl">
+<h1>بحث</h1>
+
+<input type="text" id="search" placeholder="ادخل الاسم..." onkeyup="searchNames()" autocomplete="off">
+<ul id="nameList"></ul> <!-- Show search results here -->
+
+<div id="heads">
+    <h2 id="name">عميل افتراضي</h2>
+    <h3 style="font-weight:bolder;"><span id="total" dir="ltr">0</span> د.ع</h3>
+    <div><h4 id="clientPhone"></h4></div>
+</div>
+
+<div id="resultsDiv">
+    <table id="resultsTable">
+        <thead>
+            <tr>
+                <th>إجراءات</th>
+                <th>المبلغ</th>
+                <th>الملاحظة</th>
+                <th>التاريخ</th>
+            </tr>
+        </thead>
+        <tbody id="resultsBody"></tbody>
+    </table>
+</div>
+
+<script>
+let _clientId = 0;
+
+function searchNames() {
+    let query = $('#search').val().trim();
+    if (!query) { $('#nameList').hide(); return; }
+
+    $.ajax({
+        url: 'search_names.php',
+        method: 'POST',
+        data: { query: query },
+        dataType: 'json',
+        success: function(data) {
+            $('#nameList').empty();
+            if (data.names.length === 0) {
+                $('#nameList').hide();
+            } else {
+                $.each(data.names, function(i, name) {
+                    $('#nameList').append('<li onclick="selectClient(' + name.uid + ', \'' + name.name + '\', \'' + name.phone + '\')">' + name.name + '</li>');
+                });
+                $('#nameList').show();
+            }
+        }
+    });
+}
+
+function selectClient(id, name, phone) {
+    _clientId = id;
+    $('#search').val(name);
+    $('#nameList').hide();
+    fetchRecords(id, name, phone);
+}
+
+function fetchRecords(clientId, clientName, clientPhone) {
+    $('#total').text(0);
+    $('#resultsBody').empty();
+    $('#name').text(clientName);
+    $('#clientPhone').text(clientPhone);
+
+    $.ajax({
+        url: 'fetch_records.php',
+        method: 'POST',
+        data: { id: clientId },
+        dataType: 'json',
+        success: function(data) {
+            let rows = data.records.map(record => {
+                let date = formatDate(record.date);
+                return `<tr>
+                    <td style="display:flex; gap:5px;">
+                        <button class="edit-btn" onclick="editRecord(${record.id}, ${record.number})">
+                            <svg width="17" height="17" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M7.0002 3H4.2002C3.08009 3 2.51962 3 2.0918 3.21799C1.71547 3.40973 1.40973 3.71547 1.21799 4.0918C1 4.51962 1 5.08009 1 6.2002V15.8002C1 16.9203 1 17.4801 1.21799 17.9079C1.40973 18.2842 1.71547 18.5905 2.0918 18.7822C2.5192 19 3.07899 19 4.19691 19H13.8031C14.921 19 15.48 19 15.9074 18.7822C16.2837 18.5905 16.5905 18.2839 16.7822 17.9076C17 17.4802 17 16.921 17 15.8031V13M13 4L7 10V13H10L16 7M13 4L16 1L19 4L16 7M13 4L16 7" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </button>
+                        <button class="delete-btn" onclick="deleteRecord(${record.id}, this)">
+                            <svg width="15" height="17" viewBox="0 0 18 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M3 4V15.8C3 16.9201 3 17.4798 3.21799 17.9076C3.40973 18.2839 3.71547 18.5905 4.0918 18.7822C4.5192 19 5.07899 19 6.19691 19H11.8031C12.921 19 13.48 19 13.9074 18.7822C14.2837 18.5905 14.5905 18.2839 14.7822 17.9076C15 17.4802 15 16.921 15 15.8031V4M3 4H5M3 4H1M5 4H13M5 4C5 3.06812 5 2.60241 5.15224 2.23486C5.35523 1.74481 5.74432 1.35523 6.23438 1.15224C6.60192 1 7.06812 1 8 1H10C10.9319 1 11.3978 1 11.7654 1.15224C12.2554 1.35523 12.6447 1.74481 12.8477 2.23486C12.9999 2.6024 13 3.06812 13 4M13 4H15M15 4H17" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </button>
+                    </td>
+                    <td dir="ltr" class="value-column">${formatNumber(record.number)}</td>
+                    <td>${record.note}</td>
+                    <td>${date}</td>
+                </tr>`;
+            });
+            $('#resultsBody').html(rows.join(''));
+            $('#total').text(formatNumber(data.total));
+        }
+    });
+}
+
+function formatDate(dateStr) {
+    let d = new Date(dateStr);
+    return `${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`;
+}
+
+function formatNumber(num) {
+    return Math.abs(num) >= 1000 ? num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",") : num;
+}
+
+function editRecord(id, number) {
+    if(confirm("هل أنت متأكد من تعديل هذا السجل؟")) {
+        let newNumber = prompt("ادخل المبلغ الجديد:", number);
+        if(newNumber !== null) {
+            $.post('edit_record.php', { id, number: newNumber }, function(resp) {
+                if(resp.success) fetchRecords(_clientId, $('#name').text(), $('#clientPhone').text());
+                else alert("خطأ: " + resp.message);
+            }, 'json');
+        }
+    }
+}
+
+function deleteRecord(id, button) {
+    if(confirm("هل أنت متأكد من حذف هذا السجل؟")) {
+        $.post('delete_record.php', { id }, function(resp) {
+            if(resp.success) {
+                $(button).closest('tr').remove();
+                recalcTotal();
+            } else alert("خطأ: " + resp.message);
+        }, 'json');
+    }
+}
+
+function recalcTotal() {
+    let total = 0;
+    $('#resultsBody tr').each(function() {
+        let val = parseInt($(this).find('.value-column').text().replace(/,/g, ""));
+        if(!isNaN(val)) total += val;
+    });
+    $('#total').text(formatNumber(total));
+}
+
+// Detect UID in URL
+$(document).ready(function () {
+    $('#clientPhone').on('click', function () {
+        let phone = $(this).text().trim();
+        if (phone !== "") {
+            window.location.href = "tel:" + phone;
+        }
+    });
+
+    const params = new URLSearchParams(window.location.search);
+    const uid = params.get("uid");
+
+    if (uid) {
+        loadClientByUid(uid);
+    }
+});
+
+function loadClientByUid(uid) {
+    $.ajax({
+        url: 'search_names.php',
+        method: 'POST',
+        data: { uidOnly: uid },
+        dataType: 'json',
+        success: function(data) {
+            if (data && data.names && data.names.length > 0) {
+                let client = data.names[0];
+                _clientId = client.uid;
+
+                $('#search').val(client.name);
+                $('#name').text(client.name);
+                $('#clientPhone').text(client.phone);
+
+                fetchRecords(client.uid, client.name, client.phone);
+            }
+        }
+    });
+}
+
+</script>
+</body>
+</html>

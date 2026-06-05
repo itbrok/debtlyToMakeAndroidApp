@@ -1,0 +1,405 @@
+/* ---------------- Root Variables ---------------- */
+:root {
+    --font-family: "Rubik", sans-serif;
+    --color-bg: #f6f6f6;
+    --color-text: #333;
+    --color-primary: #292929;
+    --color-secondary: #555;
+    --color-accent: #d32f2f;
+    --color-success: #28a745;
+    --color-success-hover: #218838;
+    --color-danger: #dc3545;
+    --color-danger-hover: #c82333;
+    --color-input-bg: #f9f9f9;
+    --color-input-border: #ccc;
+    --color-hover: #f5f5f5;
+    --color-table-header: #292929;
+    --color-table-row-hover: #eee;
+    --radius: 0.75rem; /* 12px */
+    --shadow: 0 6px 20px rgba(0,0,0,0.08);
+    --transition-fast: 0.2s;
+}
+
+/* ---------------- Global ---------------- */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+    font-family: var(--font-family);
+    font-optical-sizing: auto;
+    font-style: normal;
+    margin: 0;
+    padding: 0;
+    transition: all var(--transition-fast);
+}
+
+body {
+    margin: 0;
+    padding: 1.25rem; /* 20px */
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    line-height: 1.5;
+}
+
+/* ---------------- Headings ---------------- */
+h1, h2, h3, h4 {
+    color: var(--color-secondary);
+}
+
+h1 {
+    font-size: 2rem;
+    text-align: center;
+    margin-bottom: 1.25rem;
+    color: #444;
+}
+
+h3 span {
+    color: #f00;
+}
+
+/* ---------------- Forms / Inputs / Buttons ---------------- */
+form {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    max-width: 31.25rem; /* 500px */
+    margin: 0 auto 3rem;
+    background-color: #fff;
+    padding: 1.25rem;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+}
+
+input, button {
+    width: 100%;
+    padding: 0.75rem;
+    margin: 0.3125rem 0; /* 5px */
+    font-size: 1rem;
+    border-radius: 0.5rem;
+    border: 1px solid var(--color-input-border);
+    background-color: var(--color-input-bg);
+    color: var(--color-text);
+    transition: all var(--transition-fast);
+}
+
+input:focus {
+    border-color: #888;
+    outline: none;
+}
+
+button {
+    cursor: pointer;
+    border: none;
+    background-color: var(--color-primary);
+    color: #fff;
+    transition: background-color 0.3s;
+}
+
+button:hover {
+    background-color: #555;
+}
+
+/* ---------------- Name List ---------------- */
+#nameList {
+    list-style: none;
+    padding: 0;
+    margin: 0.625rem 0 1.25rem;
+    max-height: 9.375rem; /* 150px */
+    overflow-y: auto;
+    border: 1px solid var(--color-input-border);
+    border-radius: 0.5rem;
+    background-color: var(--color-input-bg);
+    display: none;
+    width: 100%;
+}
+
+#nameList li {
+    padding: 0.625rem;
+    border-bottom: 1px solid #ddd;
+    cursor: pointer;
+    transition: background-color var(--transition-fast);
+    color: var(--color-text);
+}
+
+#nameList li:last-child {
+    border-bottom: none;
+}
+
+#nameList li:hover,
+#nameList li.highlighted {
+    background-color: #ddd;
+}
+
+/* ---------------- Tables ---------------- */
+table {
+    margin-bottom: 8rem;
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    border-radius: var(--radius);
+    overflow: hidden;
+    background-color: #fff;
+    box-shadow: var(--shadow);
+    font-weight: 500;
+    margin-top: 0.625rem;
+}
+
+th, td {
+    padding: 0.75rem 0.875rem;
+    text-align: center;
+}
+
+th {
+    background-color: var(--color-table-header);
+    color: #fff;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border: none;
+}
+
+td {
+    border: none;
+}
+
+.value-column {
+    text-align: right;
+    font-weight: 600;
+    color: #222;
+}
+
+#resultsTable tbody tr {
+    transition: transform var(--transition-fast), box-shadow 0.2s, background-color 0.2s;
+    cursor: default;
+}
+
+#resultsTable tbody tr:hover {
+    background-color: var(--color-hover);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+}
+
+/* ---------------- Buttons ---------------- */
+.edit-btn, .delete-btn {
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    margin: 0 0.125rem; /* 2px */
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+
+:root {
+    --color-success: #6c757d;          /* gray-ish edit button */
+    --color-success-hover: #5a6268;    /* slightly darker on hover */
+    --color-danger: #495057;           /* darker gray for delete button */
+    --color-danger-hover: #343a40;     /* hover darker */
+}
+
+/* Buttons */
+.edit-btn {
+    background-color: var(--color-success);
+}
+
+.edit-btn:hover {
+    background-color: var(--color-success-hover);
+    transform: scale(1.1);
+}
+
+.delete-btn {
+    background-color: var(--color-danger);
+}
+
+.delete-btn:hover {
+    background-color: var(--color-danger-hover);
+    transform: scale(1.1);
+}
+
+
+.edit-btn svg, .delete-btn svg {
+    width: 1rem;
+    height: 1rem;
+}
+
+/* ---------------- Header Info ---------------- */
+#heads {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.875rem 1.25rem;
+    border-radius: var(--radius);
+    background-color: #fff;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.05);
+    margin-bottom: 0.9375rem; /* 15px */
+}
+
+#heads h2, #heads h3, #heads h4 {
+    margin: 0;
+}
+
+#total {
+    font-weight: 700;
+    font-size: 1.3em;
+    color: var(--color-accent);
+}
+
+/* ---------------- Input Colors ---------------- */
+:root {
+    --color-green: #4caf50;   /* brighter green */
+    --color-red: #b71c1c;     /* dark red */
+    --color-yellow: #fbc02d;  /* golden yellow */
+    --color-blue: #1565c0;    /* dark blue */
+    --color-text-light: #fff; /* for dark backgrounds */
+    --color-text-dark: #ddd;  /* for light backgrounds */
+}
+
+/* Input Colors (dark theme) */
+.greenInput { background-color: var(--color-green); color: var(--color-text-light) !important; }
+.redInput { background-color: var(--color-red); color: var(--color-text-light) !important; }
+.yellowInput { background-color: var(--color-yellow); color: var(--color-text-light) !important; }
+.blueInput { background-color: var(--color-blue); color: var(--color-text-light) !important; }
+
+/* ---------------- Modal ---------------- */
+.modal-content {
+    border-radius: 0.625rem; /* 10px */
+    background-color: var(--color-input-bg);
+    color: var(--color-text);
+    text-align: center;
+}
+
+/* ---------------- Search ---------------- */
+#search {
+    width: 100%;
+    padding: 0.625rem;
+    margin-bottom: 0.625rem;
+    border-radius: 0.5rem;
+    border: 1px solid var(--color-input-border);
+    font-size: 1rem;
+    background-color: #fff;
+}
+
+/* ---------------- Table Container ---------------- */
+#resultsDiv {
+    margin-bottom: 1.875rem;
+    overflow-x: auto;
+}
+
+/* ---------------- Additional Table (Debt Index) ---------------- */
+.amount {
+    text-align: right;
+    white-space: nowrap;       /* Prevent wrapping */
+    overflow: hidden;          /* Optional: hide overflow */
+    text-overflow: ellipsis;   /* Optional: show "..." if text overflows */
+    font-weight: bold;
+}
+
+tr:hover {
+    background-color: var(--color-table-row-hover);
+}
+
+/* ---------------- Responsive ---------------- */
+@media (max-width: 768px) {
+    #heads {
+        flex-direction: column;
+        gap: 0.625rem;
+        text-align: center;
+    }
+
+    #resultsTable th,
+    #resultsTable td {
+        padding: 0.625rem 0.5rem;
+        font-size: 0.95em;
+    }
+
+    .edit-btn, .delete-btn {
+        width: 1.75rem;
+        height: 1.75rem;
+    }
+}
+
+@media (max-width: 600px) {
+    th, td {
+        font-size: 0.9375rem;
+        padding: 0.625rem;
+    }
+}
+
+
+.input-wrapper {
+    position: relative;
+    width: 100%;
+}
+
+.clear-btn {
+    position: absolute;
+    left: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 14px;
+    color: #aaa; /* default */
+    cursor: pointer;
+    display: none;
+    user-select: none;
+}
+
+.clear-btn:hover {
+    color: #fff;
+}
+
+/* Dynamically match text color with input color */
+.greenInput ~ .clear-btn { color: var(--color-text-light); }
+.redInput ~ .clear-btn { color: var(--color-text-light); }
+.yellowInput ~ .clear-btn { color: var(--color-text-light); }
+.blueInput ~ .clear-btn { color: var(--color-text-light); }
+
+
+.nameWithArrow{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    text-align: right;
+}
+
+
+/* Mobile bottom navbar */
+    .mobile-navbar {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: 100vh;
+        background: #fff;
+        border-top: 1px solid #ccc;
+        display: flex;
+        justify-content: space-around;
+        align-items: center;
+        box-shadow: 0 -2px 5px rgba(0,0,0,0.1);
+        font-family: Arial, sans-serif;
+        z-index: 9999;
+    }
+    .mobile-navbar a {
+        text-decoration: none;
+        color: #555;
+        text-align: center;
+        font-size: 18vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+    
+    .mobile-navbar a.force-hover {
+        color: #007bff;
+    }
+    .mobile-navbar svg {
+        width: 45vh;
+        height: 45vh;
+        margin-bottom: 2px;
+    }
+
+
+
+

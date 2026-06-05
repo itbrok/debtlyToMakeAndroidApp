@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>التقارير</title>
+    <style>
+        body {
+            font-family: 'Rubik', sans-serif;
+            background-color: #f7f7f7;
+            color: #292929;
+            margin: 0;
+            padding: 20px;
+        }
+        .stats-container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #007bff;
+            margin-bottom: 30px;
+        }
+        .stat-item {
+            gap: .75rem;
+            display: flex;
+            justify-content: flex-start;
+            align-items: center;
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        .stat-item:last-child {
+            border-bottom: none;
+        }
+        .stat-label {
+            font-size: 1.1em;
+            font-weight: 500;
+        }
+        .stat-value {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #007bff;
+        }
+        .loader {
+            text-align: center;
+            padding: 50px;
+            font-size: 1.5em;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="stats-container">
+        <h1>ملخص التقارير</h1>
+        <div id="stats-content">
+            <div class="loader">جاري تحميل البيانات...</div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            fetch('stats.php')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.error) {
+                        throw new Error(data.error);
+                    }
+
+                    const content = document.getElementById('stats-content');
+                    content.innerHTML = `
+                        <div class="stat-item">
+                            <span class="stat-label">إجمالي عدد العملاء:</span>
+                            <span class="stat-value">${formatNumber(data.total_clients)}</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">إجمالي الديون القائمة:</span>
+                            <span class="stat-value">${formatNumber(data.total_debt)} د.ع</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">العميل صاحب أعلى دين:</span>
+                            <span class="stat-value">${data.top_client.name}</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">مبلغ دين أعلى عميل:</span>
+                            <span class="stat-value">${formatNumber(data.top_client.debt)} د.ع</span>
+                        </div>
+                    `;
+                })
+                .catch(error => {
+                    const content = document.getElementById('stats-content');
+                    content.innerHTML = '<div class="loader" style="color: red;">فشل تحميل البيانات: ' + error.message + '</div>';
+                });
+        });
+
+        function formatNumber(num) {
+            return new Intl.NumberFormat('en-US').format(num);
+        }
+    </script>
+
+</body>
+</html>

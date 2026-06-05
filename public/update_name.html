@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تعديل اسم ورقم زبون</title>
+</head>
+
+<body dir="rtl">
+    <h1>تعديل اسم ورقم زبون</h1>
+
+    <form id="editForm">
+
+        <!-- Search field -->
+        <input type="text" id="clientName" name="clientName" onkeyup="searchNames()" placeholder="الاسم الحالي..." required autocomplete="off">
+
+        <ul id="nameList"></ul>
+
+        <input type="hidden" id="clientId" name="clientId">
+
+        <!-- New name -->
+        <input type="text" id="newName" name="newName" placeholder="الاسم الجديد..." required autocomplete="off">
+
+        <!-- New phone -->
+        <input type="text" id="newPhone" name="newPhone" placeholder="رقم الهاتف الجديد..." autocomplete="off">
+
+        <button type="submit">تعديل</button>
+    </form>
+
+    <script>
+        document.addEventListener('keydown', function(event) {
+            if(event.key == "Escape"){
+                window.parent.postMessage('closeIframe', '*');
+            }
+        });
+
+        // Clear clientId if old-name box is edited after selecting
+        $('#clientName').on('input', function() {
+            $('#clientId').val('');
+        });
+
+        function searchNames() {
+            var searchQuery = $('#clientName').val();
+            if (searchQuery.length === 0) {
+                $('#nameList').hide();
+                return;
+            }
+
+            $.ajax({
+                url: 'search_names.php',
+                method: 'POST',
+                data: { query: searchQuery },
+                dataType: 'json',
+                success: function(data) {
+                    $('#nameList').empty().show();
+
+                    if (data.names.length === 0) {
+                        $('#nameList').hide();
+                        return;
+                    }
+
+                    $.each(data.names, function(index, item) {
+                        $('#nameList').append(
+                            `<li onclick="selectName(${item.uid}, '${item.name}', '${item.phone}')">
+                                ${item.name}
+                            </li>`
+                        );
+                    });
+                }
+            });
+        }
+
+        function selectName(clientId, clientName, clientPhone) {
+            $('#clientName').val(clientName);
+            $('#clientId').val(clientId);
+            $('#newPhone').val(clientPhone);   // Fill phone
+            $('#nameList').hide();
+        }
+
+        $('#editForm').on('submit', function(e) {
+            e.preventDefault();
+            $(this).find('button[type="submit"]').prop('disabled', true);
+
+            if ($('#clientId').val() === '') {
+                alert('يرجى اختيار اسم زبون قديم.');
+                $(this).find('button[type="submit"]').prop('disabled', false);
+                return;
+            }
+
+            $.ajax({
+                url: 'update_name.php',
+                method: 'POST',
+                data: $(this).serialize(),
+                success: function(response) {
+                    window.parent.postMessage('fetchRecords', '*');
+                    alert(response);
+                    $('#editForm')[0].reset();
+                    $('#clientId').val('');
+                },
+                error: function() {
+                    alert('حدث خطأ. يرجى المحاولة مرة أخرى.');
+                },
+                complete: function() {
+                    $('#editForm').find('button[type="submit"]').prop('disabled', false);
+                    $('#clientName').focus();
+                }
+            });
+        });
+    </script>
+
+</body>
+</html>

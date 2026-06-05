@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>الإعدادات</title>
+<link rel="stylesheet" href="public/style.css">
+<style>
+    body {
+        font-family: "Rubik", sans-serif;
+        background: #f6f6f6;
+        margin: 0 !important;
+        padding: 0!important;
+        color: #333;
+    }
+
+    .container{
+        padding: 1rem;
+
+    }
+    /* ---------- NAVBAR ---------- */
+    .settings-navbar {
+        position: sticky;   /* or: position: fixed; */
+        top: 0;
+        z-index: 9999;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.8rem;
+        border-radius: 0.1rem;
+        background: #fff;
+        margin-bottom: 1rem;
+        height: 40px !important;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+
+    .back-btn {
+        align-items: center;
+        width: 28px;
+        height: 28px;
+    }
+
+    h1 {
+        margin: 0 0 1rem 0;
+        font-size: 1.2rem;
+        font-weight: 500;
+        color: #444;
+    }
+
+    /* ---------- SETTINGS LIST ---------- */
+    .settings-section {
+        display: none;
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+
+    .settings-item {
+        background: #fff;
+        padding: 0.9rem;
+        border-radius: 0.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        cursor: pointer;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+
+    .settings-item span {
+        font-size: 1rem;
+    }
+
+    .icon {
+        width: 22px;
+        height: 22px;
+    }
+    .backup-item {
+        background: #fff;
+        padding: 0.9rem;
+        margin-bottom: .4rem;
+        border-radius: 0.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        cursor: pointer;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+
+    
+.subscription-box {
+    background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 16px;
+  max-width: 320px;
+  font-family: system-ui, sans-serif;
+}
+
+.subscription-box h3 {
+    text-align: center;
+  margin-bottom: 1.5em;
+  font-size: 18px;
+}
+
+.subscription-box p {
+  margin: 6px 0;
+  font-size: 14px;
+}
+
+.subscription-box small {
+  display: block;
+  margin-top: 10px;
+  color: #6b7280;
+}
+</style>
+</head>
+
+<body>
+
+<!-- ---------- NAVBAR ---------- -->
+<div class="settings-navbar">
+    <div id="alignmentHelper" class="back-btn">
+        <svg id="backBtn" data-target="main" style="cursor: pointer;" class="icon" viewBox="0 0 12 10" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M1 5H11M11 5L7 1M11 5L7 9" stroke="black" stroke-width="0.7" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+
+    </div>
+    <span id="navbarTitle">الإعدادات والنسخ الاحتياطية</span>
+    <div id="alignmentHelper"></div>
+</div>
+
+<div class="container">
+
+
+
+<!-- ---------- MAIN MENU ---------- -->
+<div id="mainMenu" class="settings-section" data-current="main" data-title="الاعدادات والنسخ الاحتياطية">
+    <h1 id="pageTitle">الإعدادات</h1>
+    <div class="settings-item" data-target="profile">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M17.2166 19.3323C15.9349 17.9008 14.0727 17 12 17C9.92734 17 8.06492 17.9008 6.7832 19.3323M12 21C7.02944 21 3 16.9706 3 12C3 7.02944 7.02944 3 12 3C16.9706 3 21 7.02944 21 12C21 16.9706 16.9706 21 12 21ZM12 14C10.3431 14 9 12.6569 9 11C9 9.34315 10.3431 8 12 8C13.6569 8 15 9.34315 15 11C15 12.6569 13.6569 14 12 14Z" stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>الحساب</span>
+    </div>
+
+    <div class="settings-item" data-target="subscription">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <rect x="3" y="4" width="18" height="16" rx="3" stroke="currentColor" stroke-width="2"/>
+            <path d="M3 9H21" stroke="currentColor" stroke-width="2"/>
+            <circle cx="8" cy="14" r="1.5" fill="currentColor"/>
+            <circle cx="12" cy="14" r="1.5" fill="currentColor"/>
+            <circle cx="16" cy="14" r="1.5" fill="currentColor"/>
+        </svg>
+        <span>الاشتراك</span>
+    </div>
+
+    <div class="settings-item" data-target="shop">
+        <svg class="icon" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" stroke-width="3.4" stroke="#000000" fill="none"><path d="M52,27.18V52.76a2.92,2.92,0,0,1-3,2.84H15a2.92,2.92,0,0,1-3-2.84V27.17"/><polyline points="26.26 55.52 26.26 38.45 37.84 38.45 37.84 55.52"/><path d="M8.44,19.18s-1.1,7.76,6.45,8.94a7.17,7.17,0,0,0,6.1-2A7.43,7.43,0,0,0,32,26a7.4,7.4,0,0,0,5,2.49,11.82,11.82,0,0,0,5.9-2.15,6.66,6.66,0,0,0,4.67,2.15,8,8,0,0,0,7.93-9.3L50.78,9.05a1,1,0,0,0-.94-.65H14a1,1,0,0,0-.94.66Z"/><line x1="8.44" y1="19.18" x2="55.54" y2="19.18"/><line x1="21.04" y1="19.18" x2="21.04" y2="8.4"/><line x1="32.05" y1="19.18" x2="32.05" y2="8.4"/><line x1="43.01" y1="19.18" x2="43.01" y2="8.4"/></svg>
+        <span>المتجر</span>
+    </div>
+
+    <div class="settings-item" data-target="backup">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M18 12V17C18 18.6569 15.3137 20 12 20C8.68629 20 6 18.6569 6 17V12M18 12V7M18 12C18 13.6569 15.3137 15 12 15C8.68629 15 6 13.6569 6 12M18 7C18 5.34315 15.3137 4 12 4C8.68629 4 6 5.34315 6 7M18 7C18 8.65685 15.3137 10 12 10C8.68629 10 6 8.65685 6 7M6 12V7" stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+
+        <span>النسخ الاحتياطية</span>
+    </div>
+
+    <div class="settings-item" onclick="console.log('logout')">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 15L9 12M9 12L12 9M9 12H20M15 7.24859V7.2002C15 6.08009 15 5.51962 14.782 5.0918C14.5903 4.71547 14.2845 4.40973 13.9082 4.21799C13.4804 4 12.9199 4 11.7998 4H7.1998C6.0797 4 5.52043 4 5.09261 4.21799C4.71628 4.40973 4.40952 4.71547 4.21777 5.0918C4 5.5192 4 6.07899 4 7.19691V16.8036C4 17.9215 4 18.4805 4.21777 18.9079C4.40952 19.2842 4.71628 19.5905 5.09261 19.7822C5.52001 20 6.079 20 7.19691 20H11.8031C12.921 20 13.4808 20 13.9082 19.7822C14.2845 19.5905 14.5903 19.2839 14.782 18.9076C15 18.4798 15 17.9201 15 16.8V16.75" stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+
+        <span style="color:#f71111;">تسجيل الخروج</span>
+    </div>
+</div>
+
+<!-- ---------- PROFILE SECTION ---------- -->
+<div id="profileOptions" class="settings-section" data-title="إعدادات الحساب" data-current="profile">
+    <div class="settings-item" data-target="update-profile-form">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M21.2799 6.40005L11.7399 15.94C10.7899 16.89 7.96987 17.33 7.33987 16.7C6.70987 16.07 7.13987 13.25 8.08987 12.3L17.6399 2.75002C17.8754 2.49308 18.1605 2.28654 18.4781 2.14284C18.7956 1.99914 19.139 1.92124 19.4875 1.9139C19.8359 1.90657 20.1823 1.96991 20.5056 2.10012C20.8289 2.23033 21.1225 2.42473 21.3686 2.67153C21.6147 2.91833 21.8083 3.21243 21.9376 3.53609C22.0669 3.85976 22.1294 4.20626 22.1211 4.55471C22.1128 4.90316 22.0339 5.24635 21.8894 5.5635C21.7448 5.88065 21.5375 6.16524 21.2799 6.40005V6.40005Z" stroke="#000000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M11 4H6C4.93913 4 3.92178 4.42142 3.17163 5.17157C2.42149 5.92172 2 6.93913 2 8V18C2 19.0609 2.42149 20.0783 3.17163 20.8284C3.92178 21.5786 4.93913 22 6 22H17C19.21 22 20 20.2 20 18V13" stroke="#000000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+        <span>تعديل الحساب</span>
+    </div>
+
+    <div class="settings-item" data-target="password-form">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M12 14.5V16.5M7 10.0288C7.47142 10 8.05259 10 8.8 10H15.2C15.9474 10 16.5286 10 17 10.0288M7 10.0288C6.41168 10.0647 5.99429 10.1455 5.63803 10.327C5.07354 10.6146 4.6146 11.0735 4.32698 11.638C4 12.2798 4 13.1198 4 14.8V16.2C4 17.8802 4 18.7202 4.32698 19.362C4.6146 19.9265 5.07354 20.3854 5.63803 20.673C6.27976 21 7.11984 21 8.8 21H15.2C16.8802 21 17.7202 21 18.362 20.673C18.9265 20.3854 19.3854 19.9265 19.673 19.362C20 18.7202 20 17.8802 20 16.2V14.8C20 13.1198 20 12.2798 19.673 11.638C19.3854 11.0735 18.9265 10.6146 18.362 10.327C18.0057 10.1455 17.5883 10.0647 17 10.0288M7 10.0288V8C7 5.23858 9.23858 3 12 3C14.7614 3 17 5.23858 17 8V10.0288" stroke="#000000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+        <span>تغيير كلمة المرور</span>
+    </div>
+</div>
+
+<!-- ---------- SHOP SECTION ---------- -->
+<div id="shopOptions" class="settings-section" data-current="shop" data-title="إعدادات المتجر">
+    <div class="settings-item" data-target="update-store-form">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M12 11V16M12 21C7.02944 21 3 16.9706 3 12C3 7.02944 7.02944 3 12 3C16.9706 3 21 7.02944 21 12C21 16.9706 16.9706 21 12 21ZM12.0498 8V8.1L11.9502 8.1002V8H12.0498Z" stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+
+        <span>معلومات المتجر</span>
+    </div>
+</div>
+
+<!-- ---------- BACKUP SECTION ---------- -->
+<div id="backupOptions" class="settings-section" data-current="backup" data-title="النسخ الاحتياطية">
+    <div id="backup-list"></div>
+</div>
+
+<div id="backup-viewer" class="settings-section" data-current="backup-viewer" data-title="النسخ الاحتياطية">
+    <h1>قارئ النسخ الاحتياطية</h1>
+    <h3 style="text-align:center; margin-top:20px;">مجموع الديون الكلية: <span id="totalDatabaseDebt" style="color:red; font-weight:bolder;">0</span> د.ع</h3>
+
+    <h5 style="text-align:center;">نسخة بتاريخ: <span id="backup-date"></span></h5>
+    <input type="text" id="clientSearch" placeholder="ابحث عن العميل بالاسم">
+    <ul id="nameList"></ul>
+
+    <div id="heads">
+        <h2 id="name">عميل افتراضي</h2>
+        <h3 style="color:red; font-weight:bolder;"><span id="totalSum">0</span> د.ع</h3>
+        <div><h4 id="clientPhone"></h4></div>
+    </div>
+
+    <table id="resultsTable">
+        <thead>
+            <tr>
+                <th>الرقم</th>
+                <th>الملاحظة</th>
+                <th>التاريخ</th>
+            </tr>
+        </thead>
+        <tbody id="resultsBody"></tbody>
+    </table>
+</div>
+
+
+<div class="settings-section" data-current="password-form" data-title="كلمة المرور">
+    <form id="password-form">
+        <input type="password" name="current_password" autocomplete="off" placeholder="كلمة المرور الحالية">
+        <input type="password" name="new_password" autocomplete="off" placeholder="كلمة المرور الجديدة">
+        <button type="submit">حفظ</button>
+    </form>
+</div>
+
+
+<div class="settings-section" data-current="update-profile-form" data-title="تعديل الحساب">
+    <form id="update-profile-form">
+        <input type="text" name="owner_name" autocomplete="off" placeholder="اسم المالك">
+
+        <input type="text" name="owner_phone" autocomplete="off" placeholder="رقم الهاتف">
+        <button type="submit">حفظ</button>
+    </form>
+</div>
+
+<div class="settings-section" data-current="update-store-form" data-title="تعديل معلومات المتجر">
+    <form id="update-store-form">
+        <input type="text" name="title" autocomplete="off" placeholder="اسم المتجر">
+
+        <button type="submit">حفظ</button>
+    </form>
+</div>
+
+
+<div class="settings-section" data-current="subscription" data-title="الاشتراك">
+    <div class="subscription-box">
+        <h3>الاشتراك الحالي</h3>
+        <div id="subscription-details">
+        </div>
+    </div>
+
+</div>
+
+<div class="settings-section" data-current="renew" data-title="تفعيل الاشتراك">
+    <div class="subscription-box">
+        <h3>تفعيل الاشتراك</h3>
+        <form id="renew-subscription">
+            <input type="text" name="subscriptionCode" autocomplete="off" placeholder="كود التفعيل">
+
+            <button type="submit">اشتراك</button>
+        </form>
+    </div>
+
+</div>
+</div>
+
+<script>
+let historyStack = [];
+let current = "main"; // الصفحة الحالية دائماً محفوظة هنا
+
+function showTarget(target) {
+    
+    const $backBtn = $('#backBtn');
+    const $navbarTitle = $('#navbarTitle');
+    $('.settings-section').each(function() {
+        const $item = $(this);
+        const cur = $item.data('current');
+
+        if (cur === target) {
+            $item.css('display', 'flex');
+            $navbarTitle.text($item.data('title'));
+        } else {
+            $item.hide();
+        }
+    });
+
+    current = target; // حدّث الحالية
+    $backBtn.css('display', current === "main" ? 'none' : 'flex');
+}
+$(document).ready(function() {
+    
+        $.ajax({
+            type: 'POST',
+            dataType: 'json',
+            data: {
+                do: 'get_subscription_details'
+            },
+            success: function(response) {
+                if(response.status){
+                    $('#subscription-details').html(`
+                        <p><strong>الخطة:</strong> ${response.plan_type}</p>
+                        <p><strong>الحالة:</strong> فعال</p>
+                        <p><strong>تاريخ البدء:</strong> ${response.start_date}</p>
+                        <p><strong>تاريخ الانتهاء:</strong> ${response.end_date}</p>
+                        <small>سيتم إيقاف الخدمة تلقائياً بعد انتهاء الاشتراك.</small>
+                    `);
+                } else {
+                    $('#subscription-details').html(`
+                        <p style="color:#f71111;"><strong style="color:#333;">الحالة:</strong> منتهي</p>
+                        <button style="margin-top: 3.5em;" onclick="showTarget('renew')">تجديد</button>
+                        <small>يرجى تجديد الاشتراك للاستمرار في استخدام الخدمة.</small>
+
+                    `);
+                }
+                
+            },
+            error: function(xhr, status, error) {
+                console.error("Error fetching subscription details:", error);
+                // Optional: show error message to user
+                $('#subscription-details').html('<p>حدث خطأ أثناء تحميل بيانات الاشتراك.</p>');
+            }
+        });
+    
+    const $backBtn = $('#backBtn');
+    const $navbarTitle = $('#navbarTitle');
+    
+
+    $('.settings-item').on('click', function() {
+        const target = $(this).data('target');
+
+        if (target === 'backup') {
+            fetchBackups();
+        }
+
+        historyStack.push(current);
+        showTarget(target);
+    });
+
+    $backBtn.on('click', function() {
+        const previous = historyStack.pop();
+        showTarget(previous || "main");
+    });
+
+    // Fetch initial settings
+    $.getJSON('settings_data.php', function(data) {
+        if (data.error) {
+            console.error(data.error);
+            return;
+        }
+
+        $('[name="owner_name"]').val(data.shop_data.owner_name);
+        $('[name="owner_phone"]').val(data.shop_data.owner_phone);
+        $('[name="title"]').val(data.shop_data.title);
+    });
+
+    // Form submissions
+    $('#update-profile-form').on('submit', function(e) {
+        e.preventDefault();
+        updateSettings({
+            action: 'update_profile',
+            owner_name: this.elements.owner_name.value,
+            owner_phone: this.elements.owner_phone.value
+        });
+    });
+
+    $('#password-form').on('submit', function(e) {
+        e.preventDefault();
+        updateSettings({
+            action: 'change_password',
+            current_password: this.elements.current_password.value,
+            new_password: this.elements.new_password.value
+        });
+        this.reset();
+    });
+
+    $('#update-store-form').on('submit', function(e) {
+        e.preventDefault();
+        updateSettings({
+            action: 'update_shop',
+            title: this.elements.title.value,
+        });
+    });
+    
+    $('#renew-subscription').on('submit', function (e) {
+        e.preventDefault();
+
+        const code = $('input[name="subscriptionCode"]').val().trim();
+        if (!code) return;
+
+        $.post('', {
+            do: 'renew-subscription',
+            subscriptionCode: code
+        }, function (res) {
+            if (res.success) {
+                console.log('subscription-activated');
+                alert('✅ تم تفعيل الاشتراك بنجاح');
+            } else {
+                alert('❌ ' + res.message);
+            }
+        }, 'json');
+    });
+
+
+    function updateSettings(data) {
+        $.ajax({
+            url: 'update_settings.php',
+            type: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify(data),
+            dataType: 'json',
+            success: function(result) {
+                if (result.success) {
+                    alert('تم تحديث الإعدادات بنجاح.');
+                } else {
+                    alert('فشل تحديث الإعدادات: ' + result.error);
+                }
+            }
+        });
+    }
+
+    function fetchBackups() {
+        const $backupList = $('#backup-list');
+
+        $backupList.html('<p>Loading backups...</p>');
+
+        $.getJSON('backup_browser.php', function(data) {
+            if (data.error) throw new Error(data.error);
+
+            $backupList.empty();
+
+            if (data.backups.length > 0) {
+                data.backups.forEach(function(backup) {
+                    const $item = $('<div>', {
+                        class: 'backup-item',
+                        text: `Backup from: ${backup.date}`
+                    });
+
+                    $item.on('click', function() {
+                        historyStack.push("backup");
+                        showTarget("backup-viewer");
+                        loadBackUp(backup.id, backup.date);
+                    });
+
+                    $backupList.append($item);
+                });
+            } else {
+                $backupList.html('<p>No backups found.</p>');
+            }
+        }).fail(function(jqxhr, textStatus, error) {
+            $backupList.html(`<p style="color: red;">Error: ${error}</p>`);
+        });
+    }
+
+    showTarget("main");
+});
+</script>
+
+<script>
+let backupViewerHTML = "";
+let clients = [];
+let records = [];
+
+$(document).ready(function() {
+    backupViewerHTML = $("#backup-viewer").html();
+});
+
+function loadBackUp(backupId, backupDate) {
+    clients = [];
+    records = [];
+    $("#backup-viewer").html(backupViewerHTML);
+    $("#backup-date").text(backupDate);
+    $.get(`fetch_backup.php?id=${backupId}`)
+        .done(function(sqlContent) {
+            parseSQL(sqlContent);
+        })
+        .fail(function() {
+            console.error('Fetch problem');
+            alert('Failed to load backup data.');
+        });
+}
+
+function parseSQL(sqlContent) {
+    clients = [];
+    records = [];
+
+    const clientRegex = /INSERT INTO clients VALUES\("(\d+)","(\d+)","([^"]*)","([^"]*)","([^"]*)"\);/g;
+    const recordRegex = /INSERT INTO records VALUES\("(\d+)","(\d+)","(\d+)","(-?\d*)","([^"]*)","([^"]*)"\);/g;
+
+    let match;
+    while ((match = clientRegex.exec(sqlContent)) !== null) {
+        clients.push({
+            id: match[1],
+            shopId: match[2],
+            name: match[3],
+            phone: match[4],
+            date: match[5]
+        });
+    }
+
+    while ((match = recordRegex.exec(sqlContent)) !== null) {
+        const number = parseInt(match[4]) || 0;
+        const note = (number < 0 && !match[5]) ? "واصل" : match[5];
+        records.push({
+            id: match[1],
+            shopId: match[2],
+            clientId: match[3],
+            number,
+            note,
+            date: match[6]
+        });
+    }
+
+    if (clients.length === 0) alert("No clients found.");
+    if (records.length === 0) alert("No records found.");
+
+    setupClientSearch();
+    calculateTotalDatabaseDebt();
+}
+
+function setupClientSearch() {
+    const $searchInput = $('#clientSearch');
+    const $nameList = $('#nameList');
+
+    $searchInput.off('input keydown'); // Remove previous handlers
+
+    $searchInput.on('input', function() {
+        const search = $(this).val().toLowerCase().trim();
+        const keywords = search.split(/\s+/);
+
+        const filteredClients = clients.filter(client =>
+            keywords.every(keyword => client.name.toLowerCase().includes(keyword))
+        );
+
+        displayClientList(filteredClients);
+
+        if (filteredClients.length === 0) clearClientInfo();
+    });
+
+    $searchInput.on('keydown', function(e) {
+        if (e.key === 'Enter') {
+            const firstClient = clients.find(client =>
+                client.name.toLowerCase().includes($(this).val().toLowerCase())
+            );
+            if (firstClient) fetchRecords(firstClient.id);
+        }
+    });
+}
+
+function displayClientList(filteredClients) {
+    const $nameList = $('#nameList');
+    $nameList.empty();
+
+    if (filteredClients.length === 0) {
+        $nameList.hide();
+    } else {
+        filteredClients.forEach(client => {
+            const $li = $('<li>').text(client.name).on('click', function() {
+                fetchRecords(client.id);
+            });
+            $nameList.append($li);
+        });
+        $nameList.show();
+    }
+}
+
+function fetchRecords(clientId) {
+    const $recordsDiv = $('#resultsBody');
+    $recordsDiv.empty();
+    let totalSum = 0;
+
+    const clientRecords = records.filter(record => record.clientId === clientId);
+    const client = clients.find(c => c.id === clientId);
+
+    if (!client) return;
+
+    $('#name').text(client.name);
+    $('#clientPhone').text(client.phone);
+
+    if (clientRecords.length === 0) {
+        $recordsDiv.html('<tr><td colspan="3">لا توجد سجلات.</td></tr>');
+        $('#totalSum').text('0');
+    } else {
+        clientRecords.forEach(record => {
+            $recordsDiv.append(`
+                <tr>
+                    <td>${formatNumber(record.number)}</td>
+                    <td>${record.note}</td>
+                    <td>${formatDate(record.date)}</td>
+                </tr>
+            `);
+            totalSum += record.number;
+        });
+        $('#totalSum').text(formatNumber(totalSum));
+    }
+}
+
+function clearClientInfo() {
+    $('#resultsBody').html('<tr><td colspan="3">لا توجد سجلات.</td></tr>');
+    $('#name').text("عميل افتراضي");
+    $('#clientPhone').text("");
+    $('#totalSum').text('0');
+}
+
+function calculateTotalDatabaseDebt() {
+    const totalDebt = records.reduce((sum, record) => sum + record.number, 0);
+    $('#totalDatabaseDebt').text(formatNumber(totalDebt));
+}
+
+function formatDate(dateString) {
+    const date = new Date(dateString);
+    return `${date.getFullYear()}/${date.getMonth() + 1}/${date.getDate()}`;
+}
+
+function formatNumber(num) {
+    return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+}
+</script>
+
+</body>
+</html>
